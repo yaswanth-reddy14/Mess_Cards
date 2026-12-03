@@ -75,8 +75,6 @@ class Menu(models.Model):
 
 
 class MessPlan(models.Model):
-    id = models.BigAutoField(primary_key=True)
-
     mess = models.ForeignKey(
         "Mess",
         related_name="plans",

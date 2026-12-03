@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api/axios";
+import api, { resolveMediaURL } from "../../api/axios";
 import "../../App.css";
 import StudentHeader from "../../components/StudentHeader";
 
@@ -82,7 +82,7 @@ export default function StudentDashboard() {
                 <img
                   className="mess-image"
                   src={
-                    mess.image ||
+                    resolveMediaURL(mess.image) ||
                     "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe"
                   }
                   alt={mess.name}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import serializers
 from .models import Mess, Menu, MessPlan, PlanMenuItem
 from users.models import User
@@ -184,6 +185,11 @@ class MessSerializer(serializers.ModelSerializer):
             "is_open",
             "created_at",
         ]
+
+    def validate_image(self, image):
+        if image is not None and not settings.CLOUDINARY_ENABLED:
+            raise serializers.ValidationError("Image uploads are currently unavailable.")
+        return image
 
     def get_package_options(self, obj):
         request = self.context.get("request")

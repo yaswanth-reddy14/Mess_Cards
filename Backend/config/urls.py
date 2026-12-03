@@ -1,18 +1,18 @@
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework_simplejwt.views import TokenRefreshView
-from users.views import EmailTokenObtainPairView   #  IMPORTANT
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib.auth import get_user_model
 
 from django.http import JsonResponse
-from django.db import connection
+from django.db import Error, connection
 
 def service_home(request):
     return JsonResponse({
         "service": "Mess Cards API",
         "status": "running",
-        "mode": "temporary_sqlite_demo" if settings.SQLITE_DEMO_MODE else "postgresql",
+        "mode": "temporary_sqlite_demo" if settings.SQLITE_DEMO_MODE else connection.vendor,
         "health": "/health/",
         "messes": "/api/messes/",
         "frontend": "https://mess-cards-xyrg.vercel.app",
@@ -20,11 +20,9 @@ def service_home(request):
 
 def service_health(request):
     try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1")
-            cursor.fetchone()
+        get_user_model().objects.exists()
         return JsonResponse({"api": "ok", "database": "ok"})
-    except Exception:
+    except Error:
         return JsonResponse({"api": "ok", "database": "unavailable"}, status=503)
 
 urlpatterns = [
@@ -33,7 +31,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
 
     # JWT auth (EMAIL BASED LOGIN)
-    path("api/auth/login/", EmailTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 
     # User registration
@@ -48,8 +45,6 @@ urlpatterns = [
     # Recommendations
     path("api/recommendations/", include("recommendations.urls")),
 
-    path("api/auth/", include("users.urls")),
-    
 ]
 
 if settings.DEBUG:

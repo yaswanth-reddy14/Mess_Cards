@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.exceptions import PermissionDenied
 
 
 from django.shortcuts import get_object_or_404
@@ -43,9 +44,8 @@ class MessViewSet(viewsets.ModelViewSet):
         return queryset
 
     def perform_create(self, serializer):
-        #  DEBUG (TEMP – REMOVE LATER)
-        print("FILES:", self.request.FILES)
-
+        if self.request.user.role != "OWNER":
+            raise PermissionDenied("Only owners can create messes.")
         serializer.save(owner=self.request.user)
 
     def get_permissions(self):

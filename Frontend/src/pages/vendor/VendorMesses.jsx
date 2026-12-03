@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api/axios";
+import api, { resolveMediaURL } from "../../api/axios";
 import VendorHeader from "../../components/VendorHeader";
 import BackButton from "../../components/BackButton";
 import { toast } from "react-toastify";
-
-// backend root (http://127.0.0.1:8000 OR render url)
-const BACKEND_ROOT = import.meta.env.VITE_API_URL.replace("/api", "");
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe";
@@ -29,14 +26,6 @@ export default function VendorMesses() {
   }, []);
 
   // resolve image safely
-  const resolveImage = (image) => {
-    if (!image) return FALLBACK_IMAGE;
-    if (typeof image === "string" && image.startsWith("http")) return image;
-    if (typeof image === "string" && image.startsWith("/media"))
-      return `${BACKEND_ROOT}${image}`;
-    return FALLBACK_IMAGE;
-  };
-
   const toggleStatus = async (id) => {
     if (togglingId === id) return;
 
@@ -88,7 +77,7 @@ export default function VendorMesses() {
             {/* IMAGE */}
             <div style={imageWrap}>
               <img
-                src={resolveImage(mess.image)}
+                src={resolveMediaURL(mess.image) || FALLBACK_IMAGE}
                 alt={mess.name}
                 style={image}
                 loading="lazy"

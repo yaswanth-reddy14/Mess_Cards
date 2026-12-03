@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import api from "../../api/axios";
+import api, { resolveMediaURL } from "../../api/axios";
 import VendorHeader from "../../components/VendorHeader";
 import BackButton from "../../components/BackButton";
 import { toast } from "react-toastify";
-
-// backend base url (http://127.0.0.1:8000 or render)
-const BACKEND_URL = import.meta.env.VITE_API_URL.replace("/api", "");
 
 export default function EditMess() {
   const { messId } = useParams();
@@ -28,13 +25,7 @@ export default function EditMess() {
         setLocation(res.data.location);
 
         // FIX: make image absolute URL
-        if (res.data.image) {
-          setCurrentImage(
-            res.data.image.startsWith("http")
-              ? res.data.image
-              : `${BACKEND_URL}${res.data.image}`
-          );
-        }
+        setCurrentImage(resolveMediaURL(res.data.image));
 
         setLoading(false);
       })
