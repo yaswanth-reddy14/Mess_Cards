@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { apiConfigured } from "./api/axios";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -20,6 +21,16 @@ import MessDetails from "./pages/student/MessDetails";
 import StudentProfile from "./pages/student/StudentProfile";
 
 export default function App() {
+  if (!apiConfigured) {
+    return (
+      <main className="auth-container">
+        <section className="auth-card" role="alert">
+          <h2>Mess Cards</h2>
+          <p>The service API address is missing from this deployment.</p>
+        </section>
+      </main>
+    );
+  }
   return (
     <>
       {/*Global Toasts */}

@@ -2,7 +2,6 @@ import { useState } from "react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import "../App.css";
-import BackButton from "../components/BackButton";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -31,8 +30,10 @@ export default function Login() {
         navigate("/student", { replace: true });
 
       }
-    } catch {
-      setError("Invalid email or password");
+    } catch (error) {
+      setError(error.response?.status === 401
+        ? "Invalid email or password"
+        : "Could not sign in. Please try again shortly.");
     }
   };
 

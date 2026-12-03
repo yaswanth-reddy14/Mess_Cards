@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api/axios";
+import api, { resolveMediaURL } from "../../api/axios";
 import StudentHeader from "../../components/StudentHeader";
 import BackButton from "../../components/BackButton";
 import "../../App.css";
@@ -40,12 +40,8 @@ export default function StudentMesses() {
               <div className="mess-image-wrapper">
                 <img
                   src={
-                    mess.image
-                      ? `${import.meta.env.VITE_API_URL.replace(
-                          "/api",
-                          ""
-                        )}${mess.image}`
-                      : "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe"
+                    resolveMediaURL(mess.image) ||
+                    "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe"
                   }
                   alt={mess.name}
                   className="mess-image"

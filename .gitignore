@@ -2,6 +2,7 @@
 # ENV & SECRETS
 .env
 .env.*
+!.env.example
 *.env
  
 # PYTHON / DJANGO
@@ -14,6 +15,7 @@ __pycache__/
 
 # Virtual Environment
 venv/
+.venv/
 ENV/
 env/
 

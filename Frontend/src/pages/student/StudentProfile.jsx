@@ -75,7 +75,7 @@ export default function StudentProfile() {
       setNewPassword("");
       setConfirmPassword("");
     } catch {
-      
+      // The API interceptor displays the failure.
     }
   };
 

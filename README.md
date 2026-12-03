@@ -69,6 +69,8 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
+# Generate a local Django key and set SECRET_KEY in .env before running Django.
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 python manage.py migrate
 python manage.py runserver
 ```
@@ -81,7 +83,7 @@ Open a new terminal:
 
 ```bash
 cd Frontend
-npm install
+npm ci
 copy .env.example .env
 npm run dev
 ```
@@ -156,11 +158,33 @@ Base URL: `/api`
 ### Recommendations
 - `POST /recommendations/recommend/`
 
-## Deployment Notes
+## Deployment on Render and Vercel
 
-- Backend is configured for services like Render (`Backend/build.sh` included).
-- Frontend can be deployed on Vercel.
-- Ensure production values for CORS, CSRF, hosts, database, and Cloudinary.
+Use `Backend` as the Render web service root. Run `bash build.sh` to install
+dependencies and collect Django admin assets. Start the service with
+`gunicorn config.wsgi:application --bind "0.0.0.0:$PORT"` and probe `/health/`.
+Set `SECRET_KEY` to a stable secret and keep the current value on an existing
+deployment so issued JWTs and sessions continue to verify. Set `DATABASE_URL`
+to the deployed PostgreSQL URL and configure exact hosts and frontend origins
+with `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `CSRF_TRUSTED_ORIGINS`.
+Set the three `CLOUDINARY_*` variables to enable image uploads.
+
+Review `python manage.py migrate --plan` against the target database and run
+`python manage.py migrate --noinput` through an approved database migration
+step. The web build leaves PostgreSQL migrations to that step. To launch a
+disposable SQLite demo, explicitly set `SQLITE_DEMO_MODE=True`. The build
+initializes an empty demo database, and changes on an ephemeral filesystem
+can disappear after a redeploy.
+
+Use `Frontend` as the Vercel root, select Vite, and deploy the `dist` output
+from `npm run build`. Set `VITE_API_URL` to the HTTPS backend URL including
+the `/api/` suffix before building. The configured Vercel rewrite supports
+browser refreshes on application routes.
+
+If `/health/` returns 503, check database connectivity and migration status.
+If the frontend reports a missing API address, check the Vercel build-time
+environment and build again. A rejected browser request with a working backend
+usually means the exact Vercel origin is missing from `CORS_ALLOWED_ORIGINS`.
 
 ## Scripts
 

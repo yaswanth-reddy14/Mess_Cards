@@ -774,20 +774,6 @@ button:active::after {
   );
 }
 
-/* Optional decorative background */
-.student-dashboard::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("/bg-pattern.png"); 
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: right center;
-  opacity: 0.15;
-  pointer-events: none;
-  z-index: -1;
-}
-
 .mess-card img {
   width: 100%;
   height: 180px;
